@@ -118,6 +118,43 @@ void coup_hasard(char grille[3][3], int *ligne, int *colonne)
     } while (grille[*ligne][*colonne] != ' '); // pas ouf mais ca marche
 }
 
+int chercher_coup(char grille[3][3], char s, int *ligne, int *colonne)
+{
+    int i, j, gagne;
+
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            if (grille[i][j] == ' ') {
+                grille[i][j] = s;
+                gagne = a_gagne(grille, s);
+                grille[i][j] = ' ';
+                if (gagne == 1) {
+                    *ligne = i;
+                    *colonne = j;
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+void coup_ordinateur(char grille[3][3], int *ligne, int *colonne)
+{
+    if (chercher_coup(grille, 'O', ligne, colonne) == 1) {
+        return;
+    }
+    if (chercher_coup(grille, 'X', ligne, colonne) == 1) {
+        return;
+    }
+    if (grille[1][1] == ' ') {
+        *ligne = 1;
+        *colonne = 1;
+        return;
+    }
+    coup_hasard(grille, ligne, colonne);
+}
+
 void jouer_partie(int solo)
 {
     char grille[3][3];
@@ -146,7 +183,7 @@ void jouer_partie(int solo)
         printf("Tour de %s (%c)\n", joueurs[tour].nom, joueurs[tour].symbole);
 
         if (solo == 1 && tour == 1) {
-            coup_hasard(grille, &ligne, &colonne);
+            coup_ordinateur(grille, &ligne, &colonne);
         } else {
             coup_humain(grille, &ligne, &colonne);
         }
