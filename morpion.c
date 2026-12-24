@@ -8,21 +8,19 @@ typedef struct {
     char symbole;
 } Joueur;
 
-/* Lit une ligne au clavier et enleve le retour a la ligne */
 void lire_ligne(char texte[100])
 {
     int n;
 
     if (fgets(texte, 100, stdin) == NULL) {
-        exit(0);    /* plus rien a lire : on quitte */
+        exit(0);
     }
     n = strlen(texte);
     if (n > 0 && texte[n - 1] == '\n') {
-        texte[n - 1] = '\0';
+        texte[n - 1] = '\0'; // sinon ca garde l'entree
     }
 }
 
-/* Renvoie 1, 2 ou 3, ou 0 si la saisie est invalide */
 int lire_chiffre(void)
 {
     char texte[100];
@@ -68,17 +66,16 @@ void afficher_grille(char grille[3][3])
     printf("(Y)\n\n");
 }
 
-/* Renvoie 1 si le symbole s est aligne 3 fois, 0 sinon */
 int a_gagne(char grille[3][3], char s)
 {
     int i;
 
     for (i = 0; i < 3; i++) {
         if (grille[i][0] == s && grille[i][1] == s && grille[i][2] == s) {
-            return 1;    /* ligne */
+            return 1;
         }
         if (grille[0][i] == s && grille[1][i] == s && grille[2][i] == s) {
-            return 1;    /* colonne */
+            return 1;
         }
     }
     if (grille[0][0] == s && grille[1][1] == s && grille[2][2] == s) {
@@ -90,7 +87,6 @@ int a_gagne(char grille[3][3], char s)
     return 0;
 }
 
-/* Demande X et Y jusqu'a obtenir une case libre */
 void coup_humain(char grille[3][3], int *ligne, int *colonne)
 {
     int x, y;
@@ -114,55 +110,14 @@ void coup_humain(char grille[3][3], int *ligne, int *colonne)
     }
 }
 
-/* V1 : une case libre au hasard */
 void coup_hasard(char grille[3][3], int *ligne, int *colonne)
 {
     do {
         *ligne = rand() % 3;
         *colonne = rand() % 3;
-    } while (grille[*ligne][*colonne] != ' ');
+    } while (grille[*ligne][*colonne] != ' '); // pas ouf mais ca marche
 }
 
-/* Cherche une case qui fait gagner s. Renvoie 1 si elle existe, 0 sinon */
-int chercher_coup(char grille[3][3], char s, int *ligne, int *colonne)
-{
-    int i, j, gagne;
-
-    for (i = 0; i < 3; i++) {
-        for (j = 0; j < 3; j++) {
-            if (grille[i][j] == ' ') {
-                grille[i][j] = s;       /* on essaie le coup */
-                gagne = a_gagne(grille, s);
-                grille[i][j] = ' ';     /* puis on l'annule */
-                if (gagne == 1) {
-                    *ligne = i;
-                    *colonne = j;
-                    return 1;
-                }
-            }
-        }
-    }
-    return 0;
-}
-
-/* V2 : gagner, sinon bloquer, sinon le centre, sinon au hasard */
-void coup_ordinateur(char grille[3][3], int *ligne, int *colonne)
-{
-    if (chercher_coup(grille, 'O', ligne, colonne) == 1) {
-        return;
-    }
-    if (chercher_coup(grille, 'X', ligne, colonne) == 1) {
-        return;
-    }
-    if (grille[1][1] == ' ') {
-        *ligne = 1;
-        *colonne = 1;
-        return;
-    }
-    coup_hasard(grille, ligne, colonne);
-}
-
-/* solo vaut 1 contre l'ordinateur, 0 a deux joueurs */
 void jouer_partie(int solo)
 {
     char grille[3][3];
@@ -185,13 +140,13 @@ void jouer_partie(int solo)
 
     vider_grille(grille);
     afficher_grille(grille);
-    tour = rand() % 2;    /* tirage au sort du premier joueur */
+    tour = rand() % 2;
 
     while (fini == 0) {
         printf("Tour de %s (%c)\n", joueurs[tour].nom, joueurs[tour].symbole);
 
         if (solo == 1 && tour == 1) {
-            coup_ordinateur(grille, &ligne, &colonne);
+            coup_hasard(grille, &ligne, &colonne);
         } else {
             coup_humain(grille, &ligne, &colonne);
         }
@@ -216,7 +171,7 @@ int main(void)
 {
     int choix = 0;
 
-    srand(time(NULL));
+    srand(time(NULL)); // sinon toujours pareil
 
     while (choix != 3) {
         printf("===== MORPION =====\n");
