@@ -155,7 +155,7 @@ void coup_ordinateur(char grille[3][3], int *ligne, int *colonne)
     coup_hasard(grille, ligne, colonne);
 }
 
-void jouer_partie(int solo)
+void jouer_partie(int solo, int niveau)
 {
     char grille[3][3];
     Joueur joueurs[2];
@@ -183,7 +183,11 @@ void jouer_partie(int solo)
         printf("Tour de %s (%c)\n", joueurs[tour].nom, joueurs[tour].symbole);
 
         if (solo == 1 && tour == 1) {
-            coup_ordinateur(grille, &ligne, &colonne);
+            if (niveau == 1) {
+                coup_hasard(grille, &ligne, &colonne);
+            } else {
+                coup_ordinateur(grille, &ligne, &colonne);
+            }
         } else {
             coup_humain(grille, &ligne, &colonne);
         }
@@ -207,6 +211,7 @@ void jouer_partie(int solo)
 int main(void)
 {
     int choix = 0;
+    int niveau;
 
     srand(time(NULL)); // sinon toujours pareil
 
@@ -219,9 +224,17 @@ int main(void)
         choix = lire_chiffre();
 
         if (choix == 1) {
-            jouer_partie(0);
+            jouer_partie(0, 0);
         } else if (choix == 2) {
-            jouer_partie(1);
+            printf("\n1. Ordinateur facile (V1, au hasard)\n");
+            printf("2. Ordinateur fort (V2, strategique)\n");
+            printf("Votre choix : ");
+            niveau = lire_chiffre();
+            while (niveau != 1 && niveau != 2) {
+                printf("Choix invalide, tapez 1 ou 2 : ");
+                niveau = lire_chiffre();
+            }
+            jouer_partie(1, niveau);
         } else if (choix == 0) {
             printf("Choix invalide.\n\n");
         }
